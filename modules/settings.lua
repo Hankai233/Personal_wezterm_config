@@ -6,12 +6,17 @@ return {
   harfbuzz_features = { 'calt', 'liga' },
 
   -- 默认 shell 与降级顺序
-  default_shell = 'pwsh',
-  shells_order = { 'pwsh', 'powershell51', 'cmd' },
+  default_shell = 'niubash',
+  shells_order = { 'niubash', 'pwsh', 'powershell51', 'cmd' },
 
   -- shell 菜单（顺序即显示顺序）
-  shell_menu_order = { 'pwsh', 'powershell51', 'cmd', 'gitbash', 'wsl' },
+  shell_menu_order = { 'niubash', 'pwsh', 'powershell51', 'cmd', 'gitbash', 'wsl' },
   shells = {
+    niubash = {
+      label = 'Niubash',
+      prog = 'C:/Users/Hanka/AppData/Local/Programs/Niubash/niu.exe',
+      args = {},
+    },
     pwsh = { label = 'PowerShell 7 (pwsh)', prog = 'pwsh.exe', args = { '-NoLogo' } },
     powershell51 = { label = 'Windows PowerShell 5.1', prog = 'powershell.exe', args = { '-NoLogo' } },
     cmd = { label = 'Command Prompt (cmd)', prog = 'cmd.exe', args = {} },

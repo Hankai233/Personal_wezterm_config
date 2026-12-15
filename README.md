@@ -64,12 +64,13 @@
 
 | 字段 | 含义 |
 |---|---|
-| `default_shell` | 首选 shell 的 key（默认 `pwsh`） |
-| `shells_order` | 首选不可用时的回退顺序：`pwsh` → `powershell51` → `cmd` |
-| `shell_menu_order` | `Ctrl+Shift+S` 菜单的显示顺序：`pwsh` → `powershell51` → `cmd` → `gitbash` → `wsl` |
+| `default_shell` | 首选 shell 的 key（默认 `niubash`） |
+| `shells_order` | 首选不可用时的回退顺序：`niubash` → `pwsh` → `powershell51` → `cmd` |
+| `shell_menu_order` | `Ctrl+Shift+S` 菜单的显示顺序：`niubash` → `pwsh` → `powershell51` → `cmd` → `gitbash` → `wsl` |
 | `shells` | 每个 shell 的 `label` / `prog` / `args` |
 
 - 存在性探测是同步的 `io.open`（换成异步的 `wezterm.glob` 会让配置加载报 yield across C-call boundary），`prog` 可以是 `PATH` 里的文件名或绝对路径。
+- `niubash` 指向用户级安装的 `C:/Users/Hanka/AppData/Local/Programs/Niubash/niu.exe`，无参数启动（与安装器写入 Windows Terminal 的 Niubash profile 一致）；它不可用时默认 shell 按 `shells_order` 退回 `pwsh`。
 - 菜单在按键时才枚举，只列出 `prog` 存在的项；WSL 项是 `wsl.exe -d Debian`（不带 `--cd`）。
 - 全部候选都探测不到时，回退到 `shells_order` 里最后定义的 shell，并写一条 `log_warn`。
 
@@ -111,7 +112,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\verify.ps1
 - 用真实 `wezterm` 二进制跑（优先 `PATH` 里的 `wezterm`，否则 `C:\Program Files\WezTerm\wezterm.exe`）。
 - 先加载 `tests/harness.lua` 跑 `tests/cases/*.lua`（settings / appearance / shells / colors / keys / pickers / proc / ssh），输出 `SUMMARY pass=… fail=…`；有 `FAIL` 即退出码 1。
 - 再对真实入口 `wezterm.lua` 做两道门禁：`ls-fonts` 必须打出 `Primary font:` 且没有 `ERROR` / `runtime error`（证明配置真的加载成功，而不是静默回退默认值）；`show-keys` 必须含 `ALT LeftArrow`、`SHIFT | CTRL ?`、`CTRL Q`、`CTRL H`、`CTRL Y` 的 `EmitEvent`（证明自定义键表生效；动作构造失败会静默回退默认键表，这几条会同时消失）。
-- 全绿输出 `ALL PASS`（当前 285 条断言；`tests/verify.ps1` 会钉住这个数字，删断言不会静默通过）。
+- 全绿输出 `ALL PASS`（当前 290 条断言；`tests/verify.ps1` 会钉住这个数字，删断言不会静默通过）。
 
 ## 部署
 

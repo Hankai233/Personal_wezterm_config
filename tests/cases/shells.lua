@@ -3,9 +3,13 @@ local s = require 'modules.settings'
 
 return {
   run = function(check)
+    local all = function() return true end
+    local d0 = shells.default_prog(s, all)
+    check('default_prog prefers niubash', d0[1] == s.shells.niubash.prog and #d0 == 1 + #s.shells.niubash.args)
+
     local only_pwsh = function(prog) return prog == 'pwsh.exe' end
     local d1 = shells.default_prog(s, only_pwsh)
-    check('default_prog prefers pwsh', d1[1] == 'pwsh.exe' and d1[2] == '-NoLogo')
+    check('default_prog falls back to pwsh when niubash is unavailable', d1[1] == 'pwsh.exe' and d1[2] == '-NoLogo')
 
     local only_ps51 = function(prog) return prog == 'powershell.exe' end
     check('default_prog falls back to powershell 5.1', shells.default_prog(s, only_ps51)[1] == 'powershell.exe')
@@ -30,7 +34,6 @@ return {
     check('fallback does not alias settings argv', fake.shells.omega.args[1] == '-o')
 
     -- 回归：default_shell 指向非 shells_order 首位的有效 key 时必须生效
-    local all = function() return true end
     local pref = {
       default_shell = 'omega',
       shells_order = { 'alpha', 'omega' },
@@ -73,7 +76,7 @@ return {
     local ch = shells.choices(s, all)
     check('choices count matches shell_menu_order', #ch == #s.shell_menu_order)
     check('choices have label/prog/args', type(ch[1].label) == 'string' and type(ch[1].prog) == 'string' and type(ch[1].args) == 'table')
-    check('choices order preserved', ch[1].prog == 'pwsh.exe' and ch[#ch].prog == 'wsl.exe')
+    check('choices order preserved', ch[1].prog == s.shells.niubash.prog and ch[#ch].prog == 'wsl.exe')
 
     local only_cmd = function(prog) return prog == 'cmd.exe' end
     check('choices filters missing shells', #shells.choices(s, only_cmd) == 1)
@@ -82,6 +85,7 @@ return {
     check('exists rejects absent exe', shells.exists('no-such-exe-xyz.exe') == false)
     -- 同步实现的回归点：绝对路径与 PATH 裸名都必须走 io.open，不能走异步的 glob
     check('exists finds absolute path', shells.exists('C:/Program Files/WezTerm/wezterm.exe') == true)
+    check('exists finds niubash at its absolute path', shells.exists(s.shells.niubash.prog) == true)
     check('exists rejects absent bare name', shells.exists('definitely-not-a-real-program-xyz.exe') == false)
   end,
 }

@@ -9,7 +9,7 @@ return {
     check('settings.default_scheme string', type(s.default_scheme) == 'string' and #s.default_scheme > 0)
     check('settings.scrollback_lines number', type(s.scrollback_lines) == 'number' and s.scrollback_lines >= 1000)
     check('settings.shells_order has >= 3', type(s.shells_order) == 'table' and #s.shells_order >= 3)
-    check('settings.shell_menu_order has 5', type(s.shell_menu_order) == 'table' and #s.shell_menu_order == 5)
+    check('settings.shell_menu_order has 6', type(s.shell_menu_order) == 'table' and #s.shell_menu_order == 6)
 
     for _, key in ipairs(s.shells_order) do
       local sh = s.shells[key]
@@ -22,5 +22,6 @@ return {
       check('shell_menu_order.' .. key .. ' defined', s.shells[key] ~= nil)
     end
     check('default_shell resolvable', s.shells[s.default_shell] ~= nil)
+    check('default_shell is niubash', s.default_shell == 'niubash')
   end,
 }

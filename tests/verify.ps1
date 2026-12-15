@@ -34,7 +34,7 @@ try {
   # Pin the assertion count so deleting assertions cannot pass silently: a harness that
   # reports 'pass=0 fail=0' still has a SUMMARY line and no FAIL lines. Bump this number
   # (and README.md) together with any intentional change to the assertion count.
-  $expectedPass = 285
+  $expectedPass = 290
   $summaryLine = [string]($summary | Select-Object -First 1)
   if ($summaryLine -notmatch 'pass=(\d+) fail=(\d+)') { Write-Error ("unparsable SUMMARY line: " + $summaryLine); exit 1 }
   if ([int]$matches[1] -ne $expectedPass) {
